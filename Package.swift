@@ -16,8 +16,8 @@ let package = Package(
     targets: [
         .binaryTarget(
             name: "AdgeistAdvertiserSDK",
-            url: "https://github.com/the-alter-office/adgeist-advertiser-ios-sdk/releases/download/0.0.12-beta.2/AdgeistAdvertiserSDK.xcframework.zip",
-            checksum: "9a26e191af83fd52070259eb063bff6f8e3e1ace2d09221dbe9c26e6e09b73a6"
+            url: "https://github.com/the-alter-office/adgeist-advertiser-ios-sdk/releases/download/0.0.12-beta.3/AdgeistAdvertiserSDK.xcframework.zip",
+            checksum: "3bdd3cff91250101b91d081646149b426fcc7a13ca8657c7d3876388a9654353"
         )
     ]
 )
