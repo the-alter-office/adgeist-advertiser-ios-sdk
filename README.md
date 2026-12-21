@@ -16,7 +16,7 @@ Or add it to your `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/the-alter-office/adgeist-advertiser-ios-sdk", from: "0.0.12-beta.3")
+    .package(url: "https://github.com/the-alter-office/adgeist-advertiser-ios-sdk", from: "0.0.12-beta.4")
 ],
 targets: [
     .target(
@@ -27,10 +27,6 @@ targets: [
     )
 ]
 ```
-
-The package ships a prebuilt XCFramework, so no source build step is needed.
-
-> CocoaPods is no longer supported.
 
 ## Setup
 
@@ -48,7 +44,7 @@ Replace `YOUR_ADGEIST_ID` with your actual Adgeist app ID.
 
 ### 2. Request App Tracking Transparency permission
 
-The SDK reads the device's advertising identifier (IDFA) to attribute installs and events, but it never prompts the user itself — **Apple requires the host app to request tracking authorization**.
+The SDK doesn't prompt on its own. Request tracking authorization with `requestAdTrackingAutorisation()` below.
 
 Add a usage description to your app's `Info.plist`:
 
@@ -63,7 +59,7 @@ Then request authorization while the app is active, before you expect any events
 let granted = await AdgeistAttribution.shared.requestAdTrackingAutorisation()
 ```
 
-If the user declines or the app doesn't request authorization, the SDK falls back to a locally generated identifier instead of the IDFA.
+Request it before the first event; without authorization the SDK can't use the IDFA.
 
 ### 3. Initialize tracking
 
@@ -113,7 +109,7 @@ func application(_ app: UIApplication, open url: URL,
 
 ### Identify the user
 
-Attributes conversions to the user. Call once you know who the user is, typically after login. All parameters are optional.
+Stores the user's details for SDK analytics; they are not sent with events. Call once you know who the user is, typically after login. All parameters are optional.
 
 ```swift
 AdgeistAttribution.shared.setUserDetails(
@@ -125,6 +121,8 @@ AdgeistAttribution.shared.setUserDetails(
 ```
 
 ### Track a visit / deeplink open
+
+Each call sends a `VISIT` event. Attribution data is read from the deeplink's `utm_data` query parameter and kept for 7 days.
 
 ```swift
 AdgeistAttribution.shared.sendVisitImpression()       // app opened
@@ -167,10 +165,16 @@ override func viewDidAppear(_ animated: Bool) {
 
 ```swift
 AdgeistAttribution.shared.sendCustomEvent(
-    eventName: "purchase",
-    properties: ["amount": 49.99, "currency": "USD"]
+    eventName: "level_complete",
+    properties: ["level": 5, "score": 1200]
 )
 ```
 
+Event names must match `^[a-zA-Z][a-zA-Z0-9_-]*$`. Up to 25 flat properties per event.
+
 Only `Bool`, `Int`, `Double`, and `String` property values are supported; other types are dropped. The same applies to `sendEngagementEvent` properties.
+
+### Automatic events
+
+When the app goes to the background, the SDK sends a `SESSION_DURATION` event. No call needed.
 
